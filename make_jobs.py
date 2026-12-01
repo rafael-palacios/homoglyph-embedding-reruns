@@ -29,6 +29,12 @@ Round 4 stages (default seeds for these: 7 1 2, as for the controlled runs and t
              ORIGINAL test split in unseen fonts (evaluation name orig_font_<font>), for a like-for-like
              comparison with the original-data models of the fonts stage
 
+Round 5 stage:
+  r5_validation  every finished run of the paper (main, controls and controlled data; not the slice-width
+             runs) scored on the validation split of its own data (evaluation name validation), so that
+             the visual+string combiner of round5_cpu.py is fitted on validation pairs and only applied to
+             the test split (--models to choose; --exclude to leave models out, e.g. the slow wide CNN)
+
 Every command skips work that is already finished, so a job list can be re-run after an interruption.
 
 Example:
@@ -69,7 +75,7 @@ def main() -> int:
     ap.add_argument("stage", choices=["main", "sweep", "ctrl", "fonts", "process", "ctrl_eval", "mechanism", "mechanism_eval",
                                       "woodbridge_ctrl_eval", "woodbridge_ctrl", "woodbridge_ctrl_orig_eval",
                                       "r4_ctrl_mechanism", "r4_width8", "r4_ctrl_generalization",
-                                      "r4_ctrl_mechanism_orig_eval", "r4_ctrl_orig_fonts"])
+                                      "r4_ctrl_mechanism_orig_eval", "r4_ctrl_orig_fonts", "r5_validation"])
     ap.add_argument("--partitions", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--seeds", type=int, nargs="+", default=None, help="default 7 1 2 3 4; 7 1 2 for r4_ stages")
     ap.add_argument("--widths", type=int, nargs="+", default=[4, 6, 8, 12, 16, 24, 32])
@@ -78,6 +84,7 @@ def main() -> int:
                     help="models of woodbridge_ctrl_eval (default all) and of the r4_ stages")
     ap.add_argument("--ctrl-sets", nargs="+", default=["woodbridge", "synthetic"],
                     help="controlled datasets of r4_ctrl_generalization")
+    ap.add_argument("--exclude", nargs="+", default=[], help="r5_validation: models to leave out")
     ap.add_argument("--no-process", action="store_true", help="r4_ctrl_generalization: fonts only")
     ap.add_argument("--work", default=os.environ.get("WORK"))
     ap.add_argument("--itau", default=os.environ.get("ITAU"))
@@ -224,6 +231,18 @@ def main() -> int:
                 for font in fonts:
                     lines.append(evaluate("woodbridge_ctrl_p0", m, seed, work / "data" / "woodbridge_p0" / "test.pkl",
                                           f"orig_font_{font_name(font)}", font))
+    elif args.stage == "r5_validation":
+        # Every run with a test evaluation, in the folders of the main, control and controlled-data runs
+        models = set(args.models) if args.models != list(MODELS + MECHANISM) else None
+        for test in sorted((work / "runs").glob("*_p*/*/seed*/evals/test/metrics.json")):
+            run = test.parents[2]
+            data, model = run.parent.parent.name, run.parent.name
+            if "__" in model or model in args.exclude or (models and model not in models):
+                continue
+            if int(data.rpartition("_p")[2]) not in args.partitions:
+                continue
+            seed = int(run.name.removeprefix("seed"))
+            lines.append(evaluate(data, model, seed, work / "data" / data / "validation.pkl", "validation"))
     print("\n".join(lines))
     print(f"{len(lines)} jobs", file=sys.stderr)
     return 0
