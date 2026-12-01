@@ -1,0 +1,78 @@
+Sizes of every split
+         family  partition      split  pairs  positives  negatives  references  references_9_5  distinct_candidates  test_pairs_reference_is_train_candidate
+     woodbridge          0      train 976122     627507     348615       69723           69723               683519                                      NaN
+     woodbridge          0 validation  51380      33030      18350        3670            3670                36008                                      NaN
+     woodbridge          0       test 256886     165141      91745       18349           18349               180118                                   2492.0
+     woodbridge          1      train 976122     627507     348615       69723           69723               683570                                      NaN
+     woodbridge          1 validation  51380      33030      18350        3670            3670                35974                                      NaN
+     woodbridge          1       test 256886     165141      91745       18349           18349               180020                                   2408.0
+     woodbridge          2      train 976122     627507     348615       69723           69723               683514                                      NaN
+     woodbridge          2 validation  51380      33030      18350        3670            3670                36006                                      NaN
+     woodbridge          2       test 256886     165141      91745       18349           18349               180101                                   2408.0
+woodbridge_ctrl          0      train 976122     627507     348615       69723           69723               883143                                      NaN
+woodbridge_ctrl          0 validation  51380      33030      18350        3670            3670                46473                                      NaN
+woodbridge_ctrl          0       test 256886     165141      91745       18349           18349               232354                                   2492.0
+woodbridge_ctrl          1      train 976122     627507     348615       69723           69723               883158                                      NaN
+woodbridge_ctrl          1 validation  51380      33030      18350        3670            3670                46406                                      NaN
+woodbridge_ctrl          1       test 256886     165141      91745       18349           18349               232560                                   2408.0
+woodbridge_ctrl          2      train 976122     627507     348615       69723           69723               882844                                      NaN
+woodbridge_ctrl          2 validation  51380      33030      18350        3670            3670                46327                                      NaN
+woodbridge_ctrl          2       test 256886     165141      91745       18349           18349               232360                                   2408.0
+      synthetic          0      train 976122     627507     348615       69723           43593               705742                                      NaN
+      synthetic          0 validation   9999       6428       3571        3488               0                 9867                                      NaN
+      synthetic          0       test 256886     165141      91745       18349           11347               213852                                 219732.0
+      synthetic          1      train 976122     627507     348615       69723           43785               705531                                      NaN
+      synthetic          1 validation   9999       6428       3571        3509               0                 9889                                      NaN
+      synthetic          1       test 256886     165141      91745       18349           11322               214143                                 218749.0
+      synthetic          2      train 976122     627507     348615       69723           43530               705635                                      NaN
+      synthetic          2 validation   9999       6428       3571        3511               0                 9876                                      NaN
+      synthetic          2       test 256886     165141      91745       18349           11387               214158                                 218651.0
+ synthetic_ctrl          0      train 976122     627507     348615       69723           43593               805243                                      NaN
+ synthetic_ctrl          0 validation   9999       6428       3571        3488               0                 9954                                      NaN
+ synthetic_ctrl          0       test 256886     165141      91745       18349           11347               241211                                   3339.0
+ synthetic_ctrl          1      train 976122     627507     348615       69723           43785               805845                                      NaN
+ synthetic_ctrl          1 validation   9999       6428       3571        3509               0                 9952                                      NaN
+ synthetic_ctrl          1       test 256886     165141      91745       18349           11322               241268                                   3380.0
+ synthetic_ctrl          2      train 976122     627507     348615       69723           43530               805746                                      NaN
+ synthetic_ctrl          2 validation   9999       6428       3571        3511               0                 9946                                      NaN
+ synthetic_ctrl          2       test 256886     165141      91745       18349           11387               241087                                   3307.0
+woodbridge_p0: string-edit validation ROC-AUC 0.98302, test 0.98941
+woodbridge_p1: string-edit validation ROC-AUC 0.98383, test 0.98974
+woodbridge_p2: string-edit validation ROC-AUC 0.98250, test 0.98987
+woodbridge_ctrl_p0: string-edit validation ROC-AUC 0.98858, test 0.98338
+woodbridge_ctrl_p1: string-edit validation ROC-AUC 0.98836, test 0.98344
+woodbridge_ctrl_p2: string-edit validation ROC-AUC 0.98626, test 0.98357
+synthetic_p0: string-edit validation ROC-AUC 1.00000, test 0.99999
+synthetic_p1: string-edit validation ROC-AUC 1.00000, test 0.99999
+synthetic_p2: string-edit validation ROC-AUC 1.00000, test 0.99997
+synthetic_ctrl_p0: string-edit validation ROC-AUC 0.99828, test 0.99873
+synthetic_ctrl_p1: string-edit validation ROC-AUC 0.99813, test 0.99882
+synthetic_ctrl_p2: string-edit validation ROC-AUC 0.99783, test 0.99880
+
+Fusion (logistic regression fitted on the validation split, applied to the test split; mean over runs)
+  synthetic        conv1d                   ROC-AUC visual 0.99088  string 0.99999  fused 0.99999 (s.d. 0.00000)   TPR@0.1%FPR 0.7127 / 0.9995 / 0.9998   TPR@1%FPR fused 1.0000 (n=15)
+  synthetic        cross_attention_2block   ROC-AUC visual 0.99998  string 0.99999  fused 1.00000 (s.d. 0.00000)   TPR@0.1%FPR 0.9996 / 0.9995 / 1.0000   TPR@1%FPR fused 1.0000 (n=15)
+  synthetic        interaction_cnn          ROC-AUC visual 0.99986  string 0.99999  fused 0.99999 (s.d. 0.00001)   TPR@0.1%FPR 0.9968 / 0.9995 / 0.9999   TPR@1%FPR fused 1.0000 (n=15)
+  synthetic        whole_image_cnn          ROC-AUC visual 0.99998  string 0.99999  fused 0.99999 (s.d. 0.00001)   TPR@0.1%FPR 0.9995 / 0.9995 / 1.0000   TPR@1%FPR fused 1.0000 (n=15)
+  synthetic_ctrl   conv1d                   ROC-AUC visual 0.99790  string 0.99878  fused 0.99991 (s.d. 0.00006)   TPR@0.1%FPR 0.8631 / 0.7136 / 0.9893   TPR@1%FPR fused 0.9997 (n=9)
+  synthetic_ctrl   cross_attention_2block   ROC-AUC visual 0.99991  string 0.99878  fused 0.99999 (s.d. 0.00001)   TPR@0.1%FPR 0.9958 / 0.7136 / 0.9998   TPR@1%FPR fused 0.9999 (n=9)
+  synthetic_ctrl   interaction_cnn          ROC-AUC visual 0.99989  string 0.99878  fused 0.99999 (s.d. 0.00000)   TPR@0.1%FPR 0.9963 / 0.7136 / 0.9991   TPR@1%FPR fused 0.9999 (n=9)
+  synthetic_ctrl   whole_image_cnn          ROC-AUC visual 0.99996  string 0.99878  fused 1.00000 (s.d. 0.00000)   TPR@0.1%FPR 0.9992 / 0.7136 / 0.9999   TPR@1%FPR fused 1.0000 (n=9)
+  woodbridge       bilstm                   ROC-AUC visual 0.99444  string 0.98967  fused 0.99664 (s.d. 0.00015)   TPR@0.1%FPR 0.8137 / 0.7102 / 0.8463   TPR@1%FPR fused 0.9481 (n=15)
+  woodbridge       conv1d                   ROC-AUC visual 0.89054  string 0.98967  fused 0.99229 (s.d. 0.00140)   TPR@0.1%FPR 0.2260 / 0.7102 / 0.7700   TPR@1%FPR fused 0.8931 (n=15)
+  woodbridge       cross_attention_1block   ROC-AUC visual 0.99634  string 0.98967  fused 0.99697 (s.d. 0.00019)   TPR@0.1%FPR 0.8364 / 0.7102 / 0.8548   TPR@1%FPR fused 0.9501 (n=15)
+  woodbridge       cross_attention_2block   ROC-AUC visual 0.99680  string 0.98967  fused 0.99733 (s.d. 0.00012)   TPR@0.1%FPR 0.8445 / 0.7102 / 0.8603   TPR@1%FPR fused 0.9535 (n=15)
+  woodbridge       interaction_cnn          ROC-AUC visual 0.99387  string 0.98967  fused 0.99649 (s.d. 0.00031)   TPR@0.1%FPR 0.7104 / 0.7102 / 0.7987   TPR@1%FPR fused 0.9408 (n=15)
+  woodbridge       transformer              ROC-AUC visual 0.99240  string 0.98967  fused 0.99592 (s.d. 0.00029)   TPR@0.1%FPR 0.7767 / 0.7102 / 0.8270   TPR@1%FPR fused 0.9354 (n=15)
+  woodbridge       whole_image_cnn          ROC-AUC visual 0.98751  string 0.98967  fused 0.99477 (s.d. 0.00019)   TPR@0.1%FPR 0.7601 / 0.7102 / 0.8165   TPR@1%FPR fused 0.9257 (n=15)
+  woodbridge       whole_image_cnn_wide     ROC-AUC visual 0.98792  string 0.98967  fused 0.99485 (s.d. 0.00018)   TPR@0.1%FPR 0.7602 / 0.7102 / 0.8169   TPR@1%FPR fused 0.9258 (n=15)
+  woodbridge_ctrl  bilstm                   ROC-AUC visual 0.99333  string 0.98346  fused 0.99569 (s.d. 0.00029)   TPR@0.1%FPR 0.6511 / 0.4162 / 0.7066   TPR@1%FPR fused 0.9215 (n=9)
+  woodbridge_ctrl  conv1d                   ROC-AUC visual 0.88131  string 0.98346  fused 0.98934 (s.d. 0.00290)   TPR@0.1%FPR 0.2663 / 0.4162 / 0.5321   TPR@1%FPR fused 0.8181 (n=9)
+  woodbridge_ctrl  cross_attention_1block   ROC-AUC visual 0.99598  string 0.98346  fused 0.99675 (s.d. 0.00025)   TPR@0.1%FPR 0.7012 / 0.4162 / 0.7482   TPR@1%FPR fused 0.9367 (n=9)
+  woodbridge_ctrl  cross_attention_2block   ROC-AUC visual 0.99614  string 0.98346  fused 0.99685 (s.d. 0.00014)   TPR@0.1%FPR 0.7135 / 0.4162 / 0.7573   TPR@1%FPR fused 0.9363 (n=9)
+  woodbridge_ctrl  interaction_cnn          ROC-AUC visual 0.99369  string 0.98346  fused 0.99614 (s.d. 0.00014)   TPR@0.1%FPR 0.6402 / 0.4162 / 0.7089   TPR@1%FPR fused 0.9275 (n=9)
+  woodbridge_ctrl  transformer              ROC-AUC visual 0.99377  string 0.98346  fused 0.99603 (s.d. 0.00018)   TPR@0.1%FPR 0.6879 / 0.4162 / 0.7333   TPR@1%FPR fused 0.9270 (n=9)
+  woodbridge_ctrl  whole_image_cnn          ROC-AUC visual 0.98396  string 0.98346  fused 0.99312 (s.d. 0.00017)   TPR@0.1%FPR 0.4741 / 0.4162 / 0.6158   TPR@1%FPR fused 0.8810 (n=9)
+  woodbridge_ctrl  whole_image_cnn_wide     ROC-AUC visual 0.98447  string 0.98346  fused 0.99330 (s.d. 0.00027)   TPR@0.1%FPR 0.4760 / 0.4162 / 0.6174   TPR@1%FPR fused 0.8839 (n=9)
+
+wrote /home/palacios/makepaper_results/results

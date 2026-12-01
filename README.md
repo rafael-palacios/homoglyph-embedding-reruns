@@ -338,6 +338,7 @@ paper.
 | `split_counts.csv` | Pairs, classes, reference names and candidates of every split, dataset and partition (`round5_cpu.py`) |
 | `overlap.csv` | Overlap of names between the training and test splits of every benchmark and partition (`round4_cpu.py`) |
 | `round4_cpu.log` | Text output of `round4_cpu.py` |
+| `round5_cpu.log` | Text output of `round5_cpu.py` |
 | `slice_sweep.csv`, `slice_sweep.pdf` | Slice-width sensitivity |
 | `det_curves.pdf` | DET curves (p0, seed 1) |
 | `report.txt`, `runs.csv` | Everything above as text; one row per run and evaluation |
