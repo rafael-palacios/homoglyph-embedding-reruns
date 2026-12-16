@@ -70,6 +70,10 @@ def setup(itau: Path, work: Path) -> None:
 
     modeling.validate_resolved_config = validate_relaxed
     training.validate_resolved_config = validate_relaxed
+    # Baselines added for the new submission (CRNN, pretrained ResNet-18, GlyphNet): see extra_models.py
+    import extra_models
+
+    extra_models.install(modeling, training)
     _SETUP_DONE = True
 
 
@@ -183,7 +187,9 @@ def evaluate(
 
     common = dict(height=int(config["image_height"]), background=str(config["background"]),
                   remove_padding=bool(config["remove_padding"]))
-    if config["architecture"] == "whole_image_cnn":
+    from extra_models import WHOLE_IMAGE
+
+    if config["architecture"] in WHOLE_IMAGE:
         dataset = WholeImageNamePairDataset(pairs, **common)
         collate = collate_whole_images
     else:

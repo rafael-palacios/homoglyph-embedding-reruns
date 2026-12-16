@@ -35,6 +35,19 @@ Round 5 stage:
              the visual+string combiner of round5_cpu.py is fitted on validation pairs and only applied to
              the test split (--models to choose; --exclude to leave models out, e.g. the slow wide CNN)
 
+New-submission stages, round 1 (default seeds 7 1 2):
+  n1_heldout   held-out substitutions: models (--models) trained on woodbridge_<group><fold>_p0 (heldout.py;
+             --group hosrc, --folds 0 1 2), scored on the held-out test split (test.pkl)
+  n1_heldout_eval  those models scored on the seen test split (evaluation test_seen), and the models trained on
+             the controlled Woodbridge data (woodbridge_ctrl_p0, all eight; they saw every substitution) scored
+             on each fold's held-out and seen test splits (<group><fold>_test, <group><fold>_test_seen)
+  n1_baselines  new baselines (--models, default crnn resnet18 glyphnet woodbridge_original) trained on the
+             original and the controlled Woodbridge data (--datasets), partitions x seeds
+  n1_baselines_eval  the new baselines scored on the other test split (ctrl_test / orig_test), in unseen fonts
+             (p0), on process names (p0), and on their validation split (for validation-chosen thresholds)
+  n1_width8  sliced Woodbridge models at a common slice width of 8 px, stride 4, on --partitions (default 1 2),
+             including the Interaction CNN (folder interaction_cnn__sw8_st4, as the sweep)
+
 Every command skips work that is already finished, so a job list can be re-run after an interruption.
 
 Example:
@@ -56,6 +69,10 @@ MECHANISM = ("bilstm", "transformer", "cross_attention_1block", "whole_image_cnn
 # The model selected for each dataset in the paper, and its stride mode, for the sweep
 SELECTED = {"woodbridge": ("interaction_cnn", "half"), "synthetic": ("cross_attention_2block", "full")}
 PAPER_WIDTH = {"woodbridge": 16, "synthetic": 6}
+# New submission, round 1: baselines (extra_models.py, woodbridge_original.py) and the held-out models
+BASELINES = ("crnn", "resnet18", "glyphnet", "woodbridge_original")
+HELDOUT = ("interaction_cnn", "cross_attention_2block", "cross_attention_1block", "bilstm", "whole_image_cnn",
+           "crnn", "resnet18", "glyphnet", "woodbridge_original")
 
 
 def default_fonts(itau: str) -> list[str]:
@@ -75,7 +92,9 @@ def main() -> int:
     ap.add_argument("stage", choices=["main", "sweep", "ctrl", "fonts", "process", "ctrl_eval", "mechanism", "mechanism_eval",
                                       "woodbridge_ctrl_eval", "woodbridge_ctrl", "woodbridge_ctrl_orig_eval",
                                       "r4_ctrl_mechanism", "r4_width8", "r4_ctrl_generalization",
-                                      "r4_ctrl_mechanism_orig_eval", "r4_ctrl_orig_fonts", "r5_validation"])
+                                      "r4_ctrl_mechanism_orig_eval", "r4_ctrl_orig_fonts", "r5_validation",
+                                      "n1_heldout", "n1_heldout_eval", "n1_baselines", "n1_baselines_eval",
+                                      "n1_width8"])
     ap.add_argument("--partitions", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--seeds", type=int, nargs="+", default=None, help="default 7 1 2 3 4; 7 1 2 for r4_ stages")
     ap.add_argument("--widths", type=int, nargs="+", default=[4, 6, 8, 12, 16, 24, 32])
@@ -86,6 +105,11 @@ def main() -> int:
                     help="controlled datasets of r4_ctrl_generalization")
     ap.add_argument("--exclude", nargs="+", default=[], help="r5_validation: models to leave out")
     ap.add_argument("--no-process", action="store_true", help="r4_ctrl_generalization: fonts only")
+    ap.add_argument("--group", default="hosrc", help="n1_heldout: dataset prefix written by heldout.py")
+    ap.add_argument("--folds", type=int, nargs="+", default=[0, 1, 2], help="n1_heldout: held-out folds")
+    ap.add_argument("--ctrl-seeds", type=int, nargs="+", default=[7, 1, 2],
+                    help="n1_heldout_eval: seeds of the controlled-data models scored on the held-out splits")
+    ap.add_argument("--datasets", nargs="+", default=["woodbridge", "woodbridge_ctrl"], help="n1_baselines")
     ap.add_argument("--work", default=os.environ.get("WORK"))
     ap.add_argument("--itau", default=os.environ.get("ITAU"))
     args = ap.parse_args()
@@ -93,7 +117,7 @@ def main() -> int:
         raise SystemExit("set WORK and ITAU (or pass --work and --itau)")
     work = Path(args.work).resolve()
     py = shlex.quote(sys.executable)
-    r4 = args.stage.startswith("r4_")
+    r4 = args.stage.startswith(("r4_", "n1_"))
     if args.seeds is None:
         args.seeds = [7, 1, 2] if r4 else [7, 1, 2, 3, 4]
     if args.models is None:
@@ -103,16 +127,27 @@ def main() -> int:
             "r4_width8": ["bilstm", "transformer", "cross_attention_1block", "cross_attention_2block"],
             "r4_ctrl_generalization": list(MODELS),
             "r4_ctrl_orig_fonts": list(MODELS + MECHANISM),
+            "n1_heldout": list(HELDOUT),
+            "n1_heldout_eval": list(HELDOUT),
+            "n1_baselines": list(BASELINES),
+            "n1_baselines_eval": list(BASELINES),
+            "n1_width8": ["bilstm", "transformer", "cross_attention_1block", "cross_attention_2block", "interaction_cnn"],
         }.get(args.stage, list(MODELS + MECHANISM))
+    if args.stage == "n1_width8" and args.partitions == [0, 1, 2]:
+        args.partitions = [1, 2]  # p0 is in the sweep and r4_width8
 
     def train(data: str, model_cfg: str, folder: str, seed: int, extra: str = "") -> str:
+        if model_cfg.endswith("woodbridge_original"):
+            return (f"{py} {HERE / 'woodbridge_original.py'} --data {work / 'data' / data} --seed {seed} "
+                    f"--out {work / 'runs' / data / folder / f'seed{seed}'}")
         return (f"{py} {HERE / 'run_one.py'} --data {work / 'data' / data} --config {HERE / 'configs' / model_cfg}.yaml "
                 f"--seed {seed} --out {work / 'runs' / data / folder / f'seed{seed}'}{extra}")
 
     def evaluate(data: str, folder: str, seed: int, pairs: Path, name: str, font: str | None = None) -> str:
         run = work / "runs" / data / folder / f"seed{seed}"
         f = f" --font {shlex.quote(font)}" if font else ""
-        return f"{py} {HERE / 'evaluate.py'} --run {run} --pairs {pairs} --name {name}{f}"
+        script = "woodbridge_original.py" if folder.startswith("woodbridge_original") else "evaluate.py"
+        return f"{py} {HERE / script} --run {run} --pairs {pairs} --name {name}{f}"
 
     lines = []
     if args.stage == "main":
@@ -243,6 +278,56 @@ def main() -> int:
                 continue
             seed = int(run.name.removeprefix("seed"))
             lines.append(evaluate(data, model, seed, work / "data" / data / "validation.pkl", "validation"))
+    elif args.stage == "n1_heldout":
+        # Interleave so that every model has a first result early
+        for seed in args.seeds:
+            for fold in args.folds:
+                for m in args.models:
+                    lines.append(train(f"woodbridge_{args.group}{fold}_p0", f"woodbridge_{m}", m, seed))
+    elif args.stage == "n1_heldout_eval":
+        for fold in args.folds:
+            data = f"woodbridge_{args.group}{fold}_p0"
+            for seed in args.seeds:
+                for m in args.models:
+                    lines.append(evaluate(data, m, seed, work / "data" / data / "test_seen.pkl", "test_seen"))
+            for seed in args.ctrl_seeds:
+                for m in MODELS + MECHANISM:  # controlled-data models: they saw every substitution
+                    for split in ("test", "test_seen"):
+                        lines.append(evaluate("woodbridge_ctrl_p0", m, seed, work / "data" / data / f"{split}.pkl",
+                                              f"{args.group}{fold}_{split}"))
+    elif args.stage == "n1_baselines":
+        for p in args.partitions:
+            for seed in args.seeds:
+                for ds in args.datasets:
+                    for m in args.models:
+                        lines.append(train(f"{ds}_p{p}", f"woodbridge_{m}", m, seed))
+    elif args.stage == "n1_baselines_eval":
+        fonts = args.fonts or default_fonts(args.itau)
+        for seed in args.seeds:
+            for m in args.models:
+                for p in args.partitions:
+                    for ds, other, name in (("woodbridge", "woodbridge_ctrl", "ctrl_test"),
+                                            ("woodbridge_ctrl", "woodbridge", "orig_test")):
+                        if ds not in args.datasets:
+                            continue
+                        data = f"{ds}_p{p}"
+                        lines.append(evaluate(data, m, seed, work / "data" / f"{other}_p{p}" / "test.pkl", name))
+                        lines.append(evaluate(data, m, seed, work / "data" / data / "validation.pkl", "validation"))
+                for ds in args.datasets:
+                    data = f"{ds}_p0"
+                    lines.append(evaluate(data, m, seed, work / "data" / "process" / "test.pkl", "process"))
+                    for font in fonts:
+                        lines.append(evaluate(data, m, seed, work / "data" / data / "test.pkl",
+                                              f"font_{font_name(font)}", font))
+                        if ds == "woodbridge_ctrl":
+                            lines.append(evaluate(data, m, seed, work / "data" / "woodbridge_p0" / "test.pkl",
+                                                  f"orig_font_{font_name(font)}", font))
+    elif args.stage == "n1_width8":
+        for p in args.partitions:
+            for seed in args.seeds:
+                for m in args.models:
+                    lines.append(train(f"woodbridge_p{p}", f"woodbridge_{m}", f"{m}__sw8_st4", seed,
+                                       " --slice-width 8 --stride 4"))
     print("\n".join(lines))
     print(f"{len(lines)} jobs", file=sys.stderr)
     return 0

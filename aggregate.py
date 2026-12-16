@@ -56,7 +56,10 @@ LABELS = {"interaction_cnn": "Interaction CNN", "cross_attention_2block": "Two-b
           "whole_image_cnn": "Whole-image CNN", "conv1d": "Conv1D",
           # Woodbridge controls for the pairwise comparison (make_jobs.py mechanism)
           "bilstm": "BiLSTM", "transformer": "Transformer", "cross_attention_1block": "One-block cross-attention",
-          "whole_image_cnn_wide": "Whole-image CNN, wide"}
+          "whole_image_cnn_wide": "Whole-image CNN, wide",
+          # baselines added for the new submission (extra_models.py, woodbridge_original.py)
+          "crnn": "CRNN", "resnet18": "ResNet-18 (ImageNet)", "glyphnet": "GlyphNet (candidate only)",
+          "woodbridge_original": "Woodbridge et al. (2018)"}
 ORDER = list(LABELS)
 MAIN_MODELS = ORDER[:4]
 PAIRS = [("interaction_cnn", "whole_image_cnn"), ("cross_attention_2block", "whole_image_cnn"),
@@ -69,7 +72,11 @@ PAIRS = [("interaction_cnn", "whole_image_cnn"), ("cross_attention_2block", "who
          # the two-block cross-attention model
          ("cross_attention_1block", "whole_image_cnn"), ("cross_attention_2block", "cross_attention_1block"),
          ("whole_image_cnn_wide", "whole_image_cnn"), ("cross_attention_2block", "whole_image_cnn_wide"),
-         ("interaction_cnn", "whole_image_cnn_wide"), ("cross_attention_1block", "whole_image_cnn_wide")]
+         ("interaction_cnn", "whole_image_cnn_wide"), ("cross_attention_1block", "whole_image_cnn_wide"),
+         # new baselines: column reading of a 2D feature map, a pretrained encoder, the published Siamese network
+         ("bilstm", "crnn"), ("crnn", "whole_image_cnn"), ("cross_attention_2block", "resnet18"),
+         ("resnet18", "whole_image_cnn"), ("cross_attention_2block", "woodbridge_original"),
+         ("whole_image_cnn", "woodbridge_original"), ("cross_attention_2block", "glyphnet")]
 SELECTED = {"woodbridge": "interaction_cnn", "synthetic": "cross_attention_2block"}  # models of the width sweep
 
 
@@ -80,8 +87,11 @@ def large_slice(df: pd.DataFrame) -> pd.Series:
     16-18 GB slices and are left out of the time columns."""
     sweep = (df.variant != "paper") & (df.family.map(SELECTED) == df.model)
     ctrl = (df.family == "woodbridge_ctrl") & df.model.isin(MAIN_MODELS + ["whole_image_cnn_wide"])
-    w8 = (df.family == "woodbridge") & (df.model == "cross_attention_2block") & (df.variant == "sw8_st4")
-    return sweep | ctrl | w8
+    w8 = (df.family == "woodbridge") & df.model.isin(["cross_attention_2block", "interaction_cnn"]) & \
+        (df.variant == "sw8_st4")
+    # new submission: ResNet-18 on original Woodbridge and on the held-out sets ran on the 71 GB slice
+    resnet = (df.model == "resnet18") & ((df.family == "woodbridge") | df.family.str.startswith("woodbridge_ho"))
+    return sweep | ctrl | w8 | resnet
 METRICS = ["roc_auc", "tpr_at_fpr_0.001", "tpr_at_fpr_0.01", "accuracy_0_5", "f1_0_5", "mcc_0_5"]
 
 
@@ -122,7 +132,7 @@ def collect(work: Path) -> pd.DataFrame:
             "seed": int(run.name.removeprefix("seed")), "evaluation": evaluation, "run": str(run),
             "best_validation_roc_auc": t["best_validation_roc_auc"], "best_epoch": t["best_epoch"],
             "parameters": t["trainable_parameter_count"], "training_hours": t["training_seconds"] / 3600,
-            "gpu_peak_memory_gb": t.get("gpu_peak_memory_bytes", float("nan")) / 2**30,
+            "gpu_peak_memory_gb": (t.get("gpu_peak_memory_bytes") or float("nan")) / 2**30,
             "roc_auc": m["roc_auc"], "tpr_at_fpr_0.001": m["tpr_at_fpr_0.001"], "tpr_at_fpr_0.01": m["tpr_at_fpr_0.01"],
             "accuracy_0_5": m["at_0_5"]["accuracy"], "f1_0_5": m["at_0_5"]["f1"], "mcc_0_5": m["at_0_5"]["mcc"],
             "font_coverage": m.get("font_coverage"),

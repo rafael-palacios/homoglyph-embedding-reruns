@@ -311,6 +311,31 @@ Failed jobs of a job list:
 grep -L -E 'test ROC-AUC|ROC-AUC [0-9]|already (finished|evaluated)' $WORK/logs/<job list>/job*.log
 ```
 
+## 7b. New submission, round 1
+
+The reviewers of the new submission asked for a test on substitutions never seen in training, stronger
+baselines, validation-chosen operating points and inference cost. Scripts (all write the usual run layout):
+
+| Script | What it adds |
+|---|---|
+| `heldout.py` | Held-out substitution datasets `woodbridge_hosrc<f>_p0`: the non-ASCII replacements of some source letters never occur in training or validation; `test.pkl` = held-out test, `test_seen.pkl` = seen test, both shortcut-controlled |
+| `extra_models.py` | CRNN (2D CNN read column by column by a BiLSTM), ImageNet-pretrained ResNet-18 (Siamese, fine-tuned), and GlyphNet as in the paper's repository (candidate image only), trained with the paper's loop (configs `woodbridge_{crnn,resnet18,glyphnet}.yaml`) |
+| `woodbridge_original.py` | The Siamese network of Woodbridge et al. (2018) as published (150 x 12 images, contrastive loss, RMSprop, batch 8), in PyTorch |
+| `latency.py` | Time to screen one candidate against 10^4-10^6 protected names, with stored reference representations |
+| `occlusion.py` | Occlusion of the candidate image: does the most important window cover a substituted character? |
+| `new1_cpu.py` | Identical pairs, label check of the controlled negatives, validation-chosen thresholds (also for the fusion), joint non-visual baseline, glyph-similarity baseline, process-name coverage, error analysis, held-out summary, Holm and Nadeau-Bengio corrected tests |
+| `new1_prepare.sh`, `new1_jobs.sh` | CPU preparation; job lists `n1_small.txt` (SmallGPU), `n1_large.txt` (LargeGPU) and `n1_after.txt` |
+
+```bash
+bash make/new1_prepare.sh            # held-out datasets, render caches, ResNet-18 weights (CPU, once)
+bash make/new1_jobs.sh               # $WORK/jobs/n1_{small,large,after}.txt
+bash make/run_gpu.sh $WORK/jobs/n1_small.txt                  # SmallGPU
+JOBS_PER_GPU=2 bash make/run_gpu.sh $WORK/jobs/n1_large.txt   # LargeGPU
+bash make/run_gpu.sh $WORK/jobs/n1_after.txt                  # evaluations, latency, occlusion
+python make/new1_cpu.py --confusables $WORK/data/confusables.txt
+python make/aggregate.py
+```
+
 ## 8. Results
 
 ```bash
@@ -364,6 +389,7 @@ paper.
 | `make_jobs.py`, `run_gpu.sh` | Job lists and a queue that keeps every GPU busy |
 | `round4_jobs.sh`, `cleanup_interrupted.py` | Round-4 job lists for two machines; cleanup after a machine reset |
 | `aggregate.py` | Tables, statistical tests and figures |
+| `heldout.py`, `extra_models.py`, `woodbridge_original.py`, `latency.py`, `occlusion.py`, `new1_cpu.py`, `new1_prepare.sh`, `new1_jobs.sh` | New submission, round 1 (section 7b) |
 
 ## Notes
 

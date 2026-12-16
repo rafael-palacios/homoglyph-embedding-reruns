@@ -1,0 +1,25 @@
+# Baseline added for the new submission: CRNN-style independent encoder (extra_models.py).
+# Not screened: optimizer settings of the paper's whole-image CNN (learning rate, batch size, dropout,
+# pair head). 25 epochs, best validation checkpoint, as every model of the paper.
+architecture: crnn
+batch_size: 128
+crnn_channels: 64
+dropout: 0.1
+embedding_dim: 128
+final_activation: relu
+final_head: symmetric_linear
+final_hidden_dim: 128
+learning_rate: 0.0005018792957929306
+lstm_hidden_size: 64
+lstm_layers: 1
+weight_decay: 0.0
+background: black
+dataset: nocom
+early_stopping_min_delta: 0.0001
+early_stopping_patience: 25
+font: DejaVu Sans
+image_height: 32
+max_epochs: 25
+num_workers: 4
+remove_padding: true
+seed: 7
