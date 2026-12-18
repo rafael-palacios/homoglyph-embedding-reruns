@@ -71,6 +71,7 @@ SELECTED = {"woodbridge": ("interaction_cnn", "half"), "synthetic": ("cross_atte
 PAPER_WIDTH = {"woodbridge": 16, "synthetic": 6}
 # New submission, round 1: baselines (extra_models.py, woodbridge_original.py) and the held-out models
 BASELINES = ("crnn", "resnet18", "glyphnet", "woodbridge_original")
+RESNET18_EPOCHS = 10
 HELDOUT = ("interaction_cnn", "cross_attention_2block", "cross_attention_1block", "bilstm", "whole_image_cnn",
            "crnn", "resnet18", "glyphnet", "woodbridge_original")
 
@@ -140,6 +141,10 @@ def main() -> int:
         if model_cfg.endswith("woodbridge_original"):
             return (f"{py} {HERE / 'woodbridge_original.py'} --data {work / 'data' / data} --seed {seed} "
                     f"--out {work / 'runs' / data / folder / f'seed{seed}'}")
+        if model_cfg.endswith("resnet18") and "--epochs" not in extra:
+            # Pretrained ResNet-18 peaks within a few epochs (best epoch 4 of 25 on the held-out folds) and one
+            # epoch costs about 50 min on the 3g slice, so it gets a fixed 10-epoch budget
+            extra += f" --epochs {RESNET18_EPOCHS}"
         return (f"{py} {HERE / 'run_one.py'} --data {work / 'data' / data} --config {HERE / 'configs' / model_cfg}.yaml "
                 f"--seed {seed} --out {work / 'runs' / data / folder / f'seed{seed}'}{extra}")
 

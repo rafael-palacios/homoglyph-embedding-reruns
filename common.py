@@ -74,6 +74,21 @@ def setup(itau: Path, work: Path) -> None:
     import extra_models
 
     extra_models.install(modeling, training)
+
+    # Resuming failed with "RNG state must be a torch.ByteTensor": _load_checkpoint maps the whole checkpoint
+    # to the GPU, including the DataLoader generator state, which torch.Generator.set_state needs on the CPU
+    load_checkpoint = training._load_checkpoint
+
+    import torch
+
+    def load_checkpoint_cpu_generator(path, device):
+        checkpoint = load_checkpoint(path, device)
+        state = checkpoint.get("loader_generator_state")
+        if state is not None:
+            checkpoint["loader_generator_state"] = state.to("cpu", dtype=torch.uint8)
+        return checkpoint
+
+    training._load_checkpoint = load_checkpoint_cpu_generator
     _SETUP_DONE = True
 
 
