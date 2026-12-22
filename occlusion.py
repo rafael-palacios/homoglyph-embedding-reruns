@@ -131,8 +131,9 @@ def main() -> int:
     runs = list(args.runs)
     if args.auto:
         for data in ("woodbridge_p0", "woodbridge_ctrl_p0"):
+            # woodbridge_original uses its own renderer (150x12 px, Arial), so occlusion does not apply to it
             runs += sorted(p.parents[1] for p in (work / "runs" / data).glob("*/seed7/train/best.pt")
-                           if "__" not in p.parents[2].name)
+                           if "__" not in p.parents[2].name and p.parents[2].name != "woodbridge_original")
     summaries, frames = [], []
     for run in runs:
         s, f = analyse(run, rows, args, dev)
