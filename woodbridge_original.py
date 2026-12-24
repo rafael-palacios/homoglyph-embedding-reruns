@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# This file is a derivative of run_siamese.py in github.com/endgameinc/homoglyph (Woodbridge et al., 2018;
+# Copyright Endgame, Inc.), which is licensed under the GNU Affero General Public License v3.0. It is
+# distributed under the same license (LICENSES/AGPL-3.0.txt). The rest of this repository is MIT-licensed.
 """The Siamese network of Woodbridge et al. (2018) as published, re-implemented in PyTorch.
 
 Follows their public code (github.com/endgameinc/homoglyph, run_siamese.py, Keras 1.2.2) line by line:

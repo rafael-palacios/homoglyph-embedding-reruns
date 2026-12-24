@@ -404,3 +404,17 @@ paper.
 The scripts and results in this repository are released under the MIT License (see `LICENSE`). The
 paper's model and training code (github.com/setliu22/Itau) and Woodbridge's data
 (github.com/endgameinc/homoglyph, AGPL-3.0) are not part of this repository and keep their own terms.
+
+## License and archived release
+
+The scripts are under the MIT License (`LICENSE`, also `LICENSES/MIT.txt`), except `woodbridge_original.py`,
+which is derived from the AGPL-3.0 code of Woodbridge et al. and is distributed under the GNU Affero
+General Public License v3.0 (`LICENSES/AGPL-3.0.txt`). Datasets built from the Woodbridge data are
+AGPL-3.0 as well; see `NOTICE.md`.
+
+Code, datasets and results of the paper are archived on Zenodo (DOI in the paper's Data Availability
+Statement). `export_zenodo.py` builds that package from `$WORK`:
+
+```
+python make/export_zenodo.py --work $WORK --version 1.0 --scores --include-itau --itau $ITAU
+```
